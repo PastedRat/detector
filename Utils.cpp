@@ -8,7 +8,6 @@ void SetConsoleColor(WORD color) {
 }
 
 void PrintSeverity(Severity s, const std::string& msg) {
-    std::lock_guard<std::mutex> lock(logMutex);
     WORD color;
     const char* tag;
     switch (s) {
@@ -42,7 +41,21 @@ void LogDetection(const std::string& category, const std::string& msg, const std
             << msg << " | Evidence: " << evidence << std::endl;
         log.close();
     }
-    PrintSeverity(s, msg + " (logged)");
+
+    WORD color;
+    const char* tag;
+    switch (s) {
+    case Severity::INFO:    color = 7; tag = "[*] "; break;
+    case Severity::LOW:     color = 6; tag = "[!] "; break;
+    case Severity::MEDIUM:  color = 14;tag = "[#] "; break;
+    case Severity::HIGH:    color = 12;tag = "[!!]"; break;
+    case Severity::CRITICAL:color = 207;tag = "[CRIT]"; break;
+    }
+
+    SetConsoleColor(color);
+    std::cout << tag << msg << " (logged)";
+    SetConsoleColor(7);
+    std::cout << std::endl;
 }
 
 void DebugLog(const std::string& msg) {
